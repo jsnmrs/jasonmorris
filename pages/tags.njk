@@ -6,6 +6,9 @@ pagination:
     - all
     - post
   alias: tag
+  # Eleventy adds only the first page to collections by default, which would
+  # leave every tag page after the first out of the site map.
+  addAllPagesToCollections: true
 layout: tag
 permalink: /{{ tag }}/
 eleventyComputed:
