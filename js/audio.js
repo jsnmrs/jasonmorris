@@ -16,13 +16,30 @@
   // Track if audio controls have been initialized
   let controlsInitialized = false;
 
+  // How long to wait for the player before reporting that it failed
+  const LOAD_TIMEOUT_MS = 10000;
+  let loadTimeout = null;
+
   // Element selectors for audio controls
   const SELECTORS = {
     player: "#player",
     playButton: "#play-pause-btn",
     volumeControl: "#volume-control",
     volumeDisplay: "#volume-display",
+    status: "#player-status",
   };
+
+  // Tell the user what the player is doing through the status region
+  function setStatus(message) {
+    const status = document.querySelector(SELECTORS.status);
+    if (status) status.textContent = message;
+  }
+
+  // Report that the player can't be used and point to the fallback link
+  function reportLoadFailure() {
+    if (controlsInitialized) return;
+    setStatus("The player couldn’t load. Use the YouTube link instead.");
+  }
 
   // Load YouTube iframe API using our shared utility
   if (typeof MediaUtils === "undefined") {
@@ -34,12 +51,16 @@
     } else {
       console.error("MediaUtils not loaded - audio player cannot initialize");
     }
+    reportLoadFailure();
     return;
   }
 
+  // Cover failures that never raise an error, like a stalled request
+  loadTimeout = setTimeout(reportLoadFailure, LOAD_TIMEOUT_MS);
+
   if (MediaUtils.youtube && MediaUtils.youtube.loadAPI) {
     try {
-      MediaUtils.youtube.loadAPI();
+      MediaUtils.youtube.loadAPI(undefined, reportLoadFailure);
     } catch (error) {
       MediaUtils.logError("Failed to load YouTube API:", error);
     }
@@ -109,8 +130,11 @@
 
       controlsInitialized = true;
 
-      // Enable the button now that the player can respond to it
+      // Enable the controls now that the player can respond to them
       playButton.disabled = false;
+      volumeControl.disabled = false;
+      clearTimeout(loadTimeout);
+      setStatus("Player ready.");
 
       // Set initial volume display
       updateVolume();
@@ -128,17 +152,13 @@
     try {
       if (!player || !playButton) return;
 
-      // Update player state and button text
+      // Ask the player to change state. The button text and the tracked
+      // playback state follow in handlePlayerStateChange()
       if (isPlaying) {
         player.pauseVideo();
-        playButton.textContent = "Play";
       } else {
         player.playVideo();
-        playButton.textContent = "Pause";
       }
-
-      // Track current playback state
-      isPlaying = !isPlaying;
     } catch (error) {
       MediaUtils.logError("Error toggling play/pause state:", error);
     }
@@ -195,6 +215,8 @@
       audioController.abort();
       audioController = null;
     }
+
+    clearTimeout(loadTimeout);
 
     // Reset state
     controlsInitialized = false;

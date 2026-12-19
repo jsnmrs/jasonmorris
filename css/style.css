@@ -435,11 +435,6 @@ figcaption:empty {
   margin-block: 3rem;
 }
 
-.doc p,
-.doc li {
-  max-block-size: var(--small);
-}
-
 .doc h1 {
   font-size: 3.3rem;
 }

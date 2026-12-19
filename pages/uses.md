@@ -32,7 +32,7 @@ These are the applications I use.
 - <span aria-hidden="true">🔖 </span>Bookmarks — [Raindrop](https://raindrop.io/) ([Pinboard](https://pinboard.in/) expat)
 - <span aria-hidden="true">📑 </span>Reading — [Raindrop](https://raindrop.io/), [Readwise](https://readwise.io/), [Kindle](https://www.amazon.com/kindle-paperwhite-Signature-Edition/dp/B08B495319), [Calibre](https://calibre-ebook.com/), and [Libby](https://libbyapp.com/)
 - <span aria-hidden="true">📜 </span>Word Processing — [Microsoft Word](https://www.microsoft.com/en-us/microsoft-365/word) or markdown in any editor
-- <span aria-hidden="true">📈 </span>Spreadsheets — [Microsoft Excel](https://www.microsoft.com/en-us/microsoft-365/excel),
+- <span aria-hidden="true">📈 </span>Spreadsheets — [Microsoft Excel](https://www.microsoft.com/en-us/microsoft-365/excel)
 - <span aria-hidden="true">📊 </span>Presentations — [PowerPoint](https://www.microsoft.com/en-us/microsoft-365/powerpoint), [shower.js](https://github.com/shower/shower)
 - <span aria-hidden="true">🛒 </span>Shopping Lists — [Apple Notes](https://apps.apple.com/us/app/notes/id1110145109) (shared)
 - <span aria-hidden="true">💰 </span>Budgeting and Personal Finance — [Microsoft Excel](https://www.microsoft.com/en-us/microsoft-365/excel)
@@ -86,8 +86,8 @@ These are the applications I use.
 22. [Under desk pull-out drawer](https://www.amazon.com/gp/product/B08JPDL9ZD/)
 23. [CalDigit TS3 Plus Thunderbolt 3 dock](https://www.amazon.com/dp/B07CZPV8DF)
 
-The lights and camera are connected to a [Meross HomeKit surge strip](https://www.amazon.com/gp/product/B0BC1B7H4D/) so I can turn everything on and off a keyboard command or tap of the NFC sticker.
+The lights and camera are connected to a [Meross HomeKit surge strip](https://www.amazon.com/gp/product/B0BC1B7H4D/) so I can turn everything on and off with a keyboard command or tap of the NFC sticker.
 
 All of the mounting for monitors, camera, microphone, and lights are a variety of [WALI](https://www.amazon.com/stores/WALI/page/9CD1A506-2A19-4EDE-8601-11EE17CCB904) parts.
 
-{% picture "desk-mounts", "jpg", "240", "159", "1600", "A desk mount system for for monitors, camera, microphone, and lights. Various wires are weaved along the structure.", "" %}
+{% picture "desk-mounts", "jpg", "240", "159", "1600", "A desk mount system for monitors, camera, microphone, and lights. Various wires are weaved along the structure.", "" %}

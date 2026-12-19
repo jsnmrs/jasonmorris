@@ -105,7 +105,7 @@
         const srcUrl =
           type === "vimeo"
             ? `https://player.vimeo.com/video/${id}?dnt=true&title=0&byline=0&portrait=0&color=ffffff`
-            : `https://www.youtube-nocookie.com/embed/${id}?rel=0&showinfo=0`;
+            : `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
 
         // Set iframe properties for accessibility and display
         iframe.src = srcUrl;

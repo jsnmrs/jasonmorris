@@ -22,7 +22,7 @@ This is the code repository for my [personal website, jasonmorris.com](https://j
 - **JavaScript**: ESLint, Terser
 - **Fonts**: Atkinson Hyperlegible, Source Code Pro
 - **Media**: Eleventy-img for image optimization
-- **Testing**: HTML-validate, Pa11y, stylelint
+- **Testing**: HTML-validate, Playwright with axe-core, stylelint
 - **Version Control**: Git
 - **CI/CD**: GitHub Actions
 
@@ -141,7 +141,7 @@ Or Vimeo videos:
 
 The project includes several types of automated testing:
 
-- Accessibility testing with Pa11y and Accessibility Insights for Web
+- Accessibility testing with axe-core (run through Playwright) and Accessibility Insights for Web
 - HTML validation
 - CSS linting with stylelint
 - JavaScript linting with ESLint

@@ -2,15 +2,17 @@ import { test, expect } from "@playwright/test";
 
 // Minimal stand-in for the YouTube iframe API so the audio player tests
 // exercise this site's code deterministically, without network access.
-// window.__ytStubEnd() simulates the track reaching its end.
+// window.__ytStubEnd() simulates the track reaching its end, and
+// window.__ytStubCalls records the playback methods the page called.
 const YT_STUB = `
   window.YT = {
     PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 },
     Player: function (elementId, config) {
       let state = -1;
+      window.__ytStubCalls = [];
       const player = {
-        playVideo() { state = 1; config.events.onStateChange({ data: 1 }); },
-        pauseVideo() { state = 2; config.events.onStateChange({ data: 2 }); },
+        playVideo() { window.__ytStubCalls.push("playVideo"); state = 1; config.events.onStateChange({ data: 1 }); },
+        pauseVideo() { window.__ytStubCalls.push("pauseVideo"); state = 2; config.events.onStateChange({ data: 2 }); },
         setVolume() {},
         getPlayerState() { return state; },
       };
@@ -38,6 +40,7 @@ test("video facade hands keyboard focus to a titled iframe", async ({
 
   const iframe = page.locator(".facade__video iframe");
   await expect(iframe).toHaveAttribute("title", / — embedded video$/);
+  await expect(iframe).not.toHaveAttribute("src", /showinfo/);
   await expect(link).toHaveCount(0);
   expect(await page.evaluate(() => document.activeElement.tagName)).toBe(
     "IFRAME",
@@ -54,6 +57,8 @@ test("audio player button label follows the real player state", async ({
 
   const button = page.locator("#play-pause-btn");
   await expect(button).toBeEnabled();
+  await expect(page.locator("#volume-control")).toBeEnabled();
+  await expect(page.locator("#player-status")).toHaveText("Player ready.");
 
   await button.click();
   await expect(button).toHaveText("Pause");
@@ -62,7 +67,27 @@ test("audio player button label follows the real player state", async ({
   await expect(button).toHaveText("Play");
 });
 
-test("audio player button stays disabled when the API never loads", async ({
+test("audio player button pauses on the second click", async ({ page }) => {
+  await page.route("https://www.youtube.com/iframe_api", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: YT_STUB }),
+  );
+  await page.goto("/one/");
+
+  const button = page.locator("#play-pause-btn");
+  await button.click();
+  await expect(button).toHaveText("Pause");
+
+  await button.click();
+  await expect(button).toHaveText("Play");
+  expect(await page.evaluate(() => window.__ytStubCalls)).toEqual([
+    "playVideo",
+    "pauseVideo",
+  ]);
+});
+
+const LOAD_FAILURE = "The player couldn’t load. Use the YouTube link instead.";
+
+test("audio player reports a blocked API and offers a YouTube link", async ({
   page,
 }) => {
   await page.route("https://www.youtube.com/iframe_api", (route) =>
@@ -70,9 +95,64 @@ test("audio player button stays disabled when the API never loads", async ({
   );
   await page.goto("/one/");
 
-  const button = page.locator("#play-pause-btn");
-  await expect(button).toBeDisabled();
-  // Give any stray enable logic a moment to run, then confirm nothing did
-  await page.waitForTimeout(1000);
-  await expect(button).toBeDisabled();
+  const status = page.locator("#player-status");
+  await expect(status).toHaveAttribute("role", "status");
+  await expect(status).toHaveText(LOAD_FAILURE);
+  await expect(page.locator("#play-pause-btn")).toBeDisabled();
+  await expect(page.locator("#volume-control")).toBeDisabled();
+  await expect(
+    page.getByRole("link", { name: "Listen to Kim and Jessie on YouTube" }),
+  ).toHaveAttribute("href", "https://www.youtube.com/watch?v=n5cgzcjqOtE");
+});
+
+test("audio player reports an API that never finishes loading", async ({
+  page,
+}) => {
+  await page.clock.install();
+  // Leave the request hanging so neither load nor error ever fires
+  await page.route("https://www.youtube.com/iframe_api", () => {});
+  await page.goto("/one/", { waitUntil: "domcontentloaded" });
+
+  const status = page.locator("#player-status");
+  await expect(status).toHaveText("");
+
+  await page.clock.fastForward(10000);
+  await expect(status).toHaveText(LOAD_FAILURE);
+  await expect(page.locator("#play-pause-btn")).toBeDisabled();
+  await expect(page.locator("#volume-control")).toBeDisabled();
+});
+
+test("audiograph pages link to the song without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  for (const [path, name, id] of [
+    ["/one/", "Listen to Kim and Jessie on YouTube", "n5cgzcjqOtE"],
+    ["/two/", "Listen to Help Yourself on YouTube", "08csQL31Bhc"],
+    ["/three/", "Listen to Perfect Day on YouTube", "9wxI4KK9ZYo"],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator(".control-panel")).toBeHidden();
+    await expect(page.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      `https://www.youtube.com/watch?v=${id}`,
+    );
+  }
+
+  await context.close();
+});
+
+test("audiograph styles load from the document head", async ({ page }) => {
+  await page.route("https://www.youtube.com/iframe_api", (route) =>
+    route.abort(),
+  );
+  await page.goto("/one/");
+
+  await expect(page.locator("body style")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(0, 0, 0)",
+  );
 });
