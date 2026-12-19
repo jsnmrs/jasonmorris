@@ -14,4 +14,4 @@ A list of [pull requests for this site that contain accessibility-related code c
 
 ## Send me feedback
 
-Any accessibility issues encountered while browsing this site can be submitted as a [Git Hub issue](https://github.com/jsnmrs/jasonmorris/issues) or [emailed to me directly](mailto:hello@jasonmorris.com).
+Any accessibility issues encountered while browsing this site can be submitted as a [GitHub issue](https://github.com/jsnmrs/jasonmorris/issues) or [emailed to me directly](mailto:hello@jasonmorris.com).
