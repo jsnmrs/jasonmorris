@@ -108,6 +108,17 @@ dt {
   letter-spacing: 0.1rem;
 }
 
+/* Light-on-black text links for the black background. Keyboard focus
+   keeps the site-wide dark-on-yellow style */
+.contain :any-link:not(:focus-visible) {
+  color: white;
+}
+
+/* Take up no room until there is something to report */
+#player-status:empty {
+  margin-block: 0;
+}
+
 /* Light-on-black variant of the home link for the black background */
 .circle:is(:link, :visited) {
   color: var(--black);

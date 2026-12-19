@@ -8,8 +8,9 @@
 
   // YouTube API helper functions
   window.MediaUtils.youtube = {
-    // Load YouTube iframe API script dynamically
-    loadAPI: function (callback) {
+    // Load YouTube iframe API script dynamically. The optional onError
+    // callback runs after a failed load has been logged
+    loadAPI: function (callback, onError) {
       // Ensure loadScript utility is available
       if (window.MediaUtils.loadScript) {
         window.MediaUtils.loadScript(
@@ -20,6 +21,7 @@
               "Failed to load YouTube iframe API",
               error,
             );
+            if (onError) onError(error);
           },
         );
       } else {
