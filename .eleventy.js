@@ -177,8 +177,9 @@ const configurePlugins = (eleventyConfig) => {
   eleventyConfig.addPlugin(pluginGitCommitDate);
   eleventyConfig.addPlugin(pluginRss);
   eleventyConfig.addPlugin(syntaxHighlight, {
-    // Code blocks scroll horizontally, so they must be keyboard
-    // focusable, and a focusable region needs an accessible name.
+    // Code blocks wrap, but a long unbroken string can still make one
+    // scroll horizontally, so they must be keyboard focusable, and a
+    // focusable region needs an accessible name.
     // The name comes from a code-label comment in the content file,
     // applied by the codeBlockLabels transform and filter
     preAttributes: { tabindex: 0, role: "region" },
