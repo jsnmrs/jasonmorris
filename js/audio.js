@@ -128,17 +128,13 @@
     try {
       if (!player || !playButton) return;
 
-      // Update player state and button text
+      // Ask the player to change state. The button text and the tracked
+      // playback state follow in handlePlayerStateChange()
       if (isPlaying) {
         player.pauseVideo();
-        playButton.textContent = "Play";
       } else {
         player.playVideo();
-        playButton.textContent = "Pause";
       }
-
-      // Track current playback state
-      isPlaying = !isPlaying;
     } catch (error) {
       MediaUtils.logError("Error toggling play/pause state:", error);
     }

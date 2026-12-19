@@ -2,15 +2,17 @@ import { test, expect } from "@playwright/test";
 
 // Minimal stand-in for the YouTube iframe API so the audio player tests
 // exercise this site's code deterministically, without network access.
-// window.__ytStubEnd() simulates the track reaching its end.
+// window.__ytStubEnd() simulates the track reaching its end, and
+// window.__ytStubCalls records the playback methods the page called.
 const YT_STUB = `
   window.YT = {
     PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 },
     Player: function (elementId, config) {
       let state = -1;
+      window.__ytStubCalls = [];
       const player = {
-        playVideo() { state = 1; config.events.onStateChange({ data: 1 }); },
-        pauseVideo() { state = 2; config.events.onStateChange({ data: 2 }); },
+        playVideo() { window.__ytStubCalls.push("playVideo"); state = 1; config.events.onStateChange({ data: 1 }); },
+        pauseVideo() { window.__ytStubCalls.push("pauseVideo"); state = 2; config.events.onStateChange({ data: 2 }); },
         setVolume() {},
         getPlayerState() { return state; },
       };
@@ -61,6 +63,24 @@ test("audio player button label follows the real player state", async ({
 
   await page.evaluate(() => window.__ytStubEnd());
   await expect(button).toHaveText("Play");
+});
+
+test("audio player button pauses on the second click", async ({ page }) => {
+  await page.route("https://www.youtube.com/iframe_api", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: YT_STUB }),
+  );
+  await page.goto("/one/");
+
+  const button = page.locator("#play-pause-btn");
+  await button.click();
+  await expect(button).toHaveText("Pause");
+
+  await button.click();
+  await expect(button).toHaveText("Play");
+  expect(await page.evaluate(() => window.__ytStubCalls)).toEqual([
+    "playVideo",
+    "pauseVideo",
+  ]);
 });
 
 test("audio player button stays disabled when the API never loads", async ({
