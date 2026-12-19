@@ -26,7 +26,7 @@
     "lint:js": "eslint --config config/eslint.config.js \"js/**/*.js\" --fix",
     "lint:prettier": "prettier --write \"**/*.{js,md,css,yml}\"",
     "lint:content": "run-s lint:content:*",
-    "lint:content:md": "double-check \"{posts,pages}/**/*.md\" --liquid",
+    "lint:content:md": "double-check \"{posts,pages}/**/*.md\" \".github/ACCESSIBILITY.md\" --liquid",
     "lint:content:html": "double-check \"{posts,pages}/**/*.html\" --html --liquid",
     "lint:markdown": "remark --rc-path config/.remarkrc.cjs posts",
     "validate": "run-p validate:*",
