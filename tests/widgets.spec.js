@@ -38,6 +38,7 @@ test("video facade hands keyboard focus to a titled iframe", async ({
 
   const iframe = page.locator(".facade__video iframe");
   await expect(iframe).toHaveAttribute("title", / — embedded video$/);
+  await expect(iframe).not.toHaveAttribute("src", /showinfo/);
   await expect(link).toHaveCount(0);
   expect(await page.evaluate(() => document.activeElement.tagName)).toBe(
     "IFRAME",
