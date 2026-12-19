@@ -77,3 +77,16 @@ test("audio player button stays disabled when the API never loads", async ({
   await page.waitForTimeout(1000);
   await expect(button).toBeDisabled();
 });
+
+test("audiograph styles load from the document head", async ({ page }) => {
+  await page.route("https://www.youtube.com/iframe_api", (route) =>
+    route.abort(),
+  );
+  await page.goto("/one/");
+
+  await expect(page.locator("body style")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(0, 0, 0)",
+  );
+});
