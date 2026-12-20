@@ -45,6 +45,67 @@ test("video facade hands keyboard focus to a titled iframe", async ({
   expect(await page.evaluate(() => document.activeElement.tagName)).toBe(
     "IFRAME",
   );
+
+  // A blocked player leaves an empty frame, so focus needs an indicator
+  await expect(iframe).toHaveCSS("outline-style", "solid");
+  await expect(iframe).not.toHaveCSS("outline-width", "0px");
+
+  // A plain link to the video survives when the player can't load
+  const fallback = page.getByRole("link", {
+    name: "Watch Deck dancing. on YouTube",
+  });
+  await expect(fallback).toHaveAttribute(
+    "href",
+    "https://www.youtube.com/watch?v=HzNKYFt2rqg",
+  );
+  await expect(fallback.locator("em")).toHaveText("Deck dancing.");
+
+  // The outline follows focus out of the frame and back into it
+  await page.keyboard.press("Tab");
+  await expect(fallback).toBeFocused();
+  await expect(iframe).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Shift+Tab");
+  await expect(iframe).toHaveCSS("outline-style", "solid");
+});
+
+test("video link and home link show a focus ring clear of their edges", async ({
+  page,
+}) => {
+  await page.route("https://www.youtube.com/iframe_api", (route) =>
+    route.abort(),
+  );
+
+  // Tab from the top of the page so :focus-visible matches
+  async function tabTo(locator) {
+    for (let presses = 0; presses < 20; presses++) {
+      await page.keyboard.press("Tab");
+      if (await locator.evaluate((el) => el === document.activeElement)) return;
+    }
+    throw new Error("Tab never reached the element");
+  }
+
+  await page.goto("/bikes/deck-dancing-via-tripod/");
+  const videoLink = page.locator(".facade__link");
+  await tabTo(videoLink);
+  await expect(videoLink).toHaveCSS("outline-style", "solid");
+  await expect(videoLink).toHaveCSS("box-shadow", "none");
+  const darkRing = await videoLink.evaluate(
+    (el) => getComputedStyle(el).outlineColor,
+  );
+  expect(darkRing).toBe(
+    await page.evaluate(() => getComputedStyle(document.body).color),
+  );
+
+  // The audiograph pages have a black background, so the ring is yellow
+  await page.goto("/one/");
+  const homeLink = page.locator(".circle");
+  await tabTo(homeLink);
+  await expect(homeLink).toHaveCSS("outline-style", "solid");
+  const lightRing = await homeLink.evaluate(
+    (el) => getComputedStyle(el).outlineColor,
+  );
+  expect(lightRing).not.toBe(darkRing);
+  expect(lightRing).not.toBe("rgba(0, 0, 0, 0)");
 });
 
 test("audio player button label follows the real player state", async ({

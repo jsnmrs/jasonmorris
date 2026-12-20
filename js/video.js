@@ -55,6 +55,21 @@
           // Apply video styling and replace facade with iframe
           videoHolder.classList.add("video");
           videoHolder.appendChild(iframe);
+
+          // Keep a plain link to the video for when the player can't load
+          const fallback = document.createElement("p");
+          const fallbackLink = document.createElement("a");
+          fallbackLink.href = link.href;
+          const fallbackTitle = document.createElement("em");
+          fallbackTitle.textContent = title;
+          fallbackLink.append(
+            "Watch ",
+            fallbackTitle,
+            type === "vimeo" ? " on Vimeo" : " on YouTube",
+          );
+          fallback.appendChild(fallbackLink);
+          videoHolder.after(fallback);
+
           link.remove();
 
           // Move focus to the iframe to maintain keyboard navigation
@@ -68,6 +83,24 @@
     } catch (error) {
       MediaUtils.logError("Error handling video click event:", error);
     }
+  }
+
+  // Browsers don't reliably match :focus on an iframe whose content has
+  // focus, so mark the focused player's holder with a class for the
+  // outline style. The window blurs when focus moves into a frame
+  function markFocusedVideo() {
+    const active = document.activeElement;
+    if (active && active.tagName === "IFRAME") {
+      const videoHolder = active.closest(".video");
+      if (videoHolder) videoHolder.classList.add("video--focused");
+    }
+  }
+
+  // The window regains focus when focus leaves a frame
+  function unmarkFocusedVideo() {
+    document.querySelectorAll(".video--focused").forEach((videoHolder) => {
+      videoHolder.classList.remove("video--focused");
+    });
   }
 
   // Initialize video player functionality
@@ -93,6 +126,13 @@
           signal: eventController.signal,
           passive: false,
         });
+      });
+
+      window.addEventListener("blur", markFocusedVideo, {
+        signal: eventController.signal,
+      });
+      window.addEventListener("focus", unmarkFocusedVideo, {
+        signal: eventController.signal,
       });
 
       isInitialized = true;
