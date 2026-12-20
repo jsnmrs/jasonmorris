@@ -45,6 +45,27 @@ test("video facade hands keyboard focus to a titled iframe", async ({
   expect(await page.evaluate(() => document.activeElement.tagName)).toBe(
     "IFRAME",
   );
+
+  // A blocked player leaves an empty frame, so focus needs an indicator
+  await expect(iframe).toHaveCSS("outline-style", "solid");
+  await expect(iframe).not.toHaveCSS("outline-width", "0px");
+
+  // A plain link to the video survives when the player can't load
+  const fallback = page.getByRole("link", {
+    name: "Watch Deck dancing. on YouTube",
+  });
+  await expect(fallback).toHaveAttribute(
+    "href",
+    "https://www.youtube.com/watch?v=HzNKYFt2rqg",
+  );
+  await expect(fallback.locator("em")).toHaveText("Deck dancing.");
+
+  // The outline follows focus out of the frame and back into it
+  await page.keyboard.press("Tab");
+  await expect(fallback).toBeFocused();
+  await expect(iframe).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Shift+Tab");
+  await expect(iframe).toHaveCSS("outline-style", "solid");
 });
 
 test("audio player button label follows the real player state", async ({
