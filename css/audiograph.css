@@ -124,3 +124,8 @@ dt {
   color: var(--black);
   background-color: var(--background);
 }
+
+/* The dark ring disappears on the black background */
+.circle:focus-visible {
+  outline-color: var(--link-focus);
+}
