@@ -131,44 +131,6 @@ const createPictureElement = (sources, imgSrc, alt, width, height, caption) => {
     : picture;
 };
 
-// A code-label comment written on the line before a code block becomes
-// the block's aria-label. Escaped sample code renders as &lt;pre, so
-// neither pattern can match code that merely displays a pre tag.
-const CODE_LABEL_MARKER =
-  /<!--\s*code-label:\s*([\s\S]*?)\s*-->\s*(<pre class="language-[^"]*"[^>]*)>/g;
-const LEFTOVER_MARKER = /<!--\s*code-label:[\s\S]*?-->/g;
-const UNLABELED_PRE = /<pre class="language-[^"]*"(?![^>]*aria-label=)[^>]*>/g;
-
-/**
- * Applies each code-label comment to the code block that follows it and
- * fails the build if any block or label is left unpaired
- * @param {string} content - Rendered HTML
- * @param {string} sourceName - Content source, for error messages
- * @returns {string} - HTML with labeled code blocks, comments removed
- */
-const applyCodeBlockLabels = (content, sourceName) => {
-  const html = content.replace(
-    CODE_LABEL_MARKER,
-    (match, label, preTag) => `${preTag} aria-label="${escapeHtml(label)}">`,
-  );
-
-  const leftovers = html.match(LEFTOVER_MARKER);
-  if (leftovers) {
-    throw new Error(
-      `${sourceName}: code-label comment is not immediately before a highlighted code block: ${leftovers.join(", ")}`,
-    );
-  }
-
-  const unlabeled = html.match(UNLABELED_PRE);
-  if (unlabeled) {
-    throw new Error(
-      `${sourceName}: highlighted code block has no accessible name. Add a "<!-- code-label: ... -->" comment on the line before it: ${unlabeled.join(", ")}`,
-    );
-  }
-
-  return html;
-};
-
 /**
  * Configures plugins for Eleventy
  * @param {Object} eleventyConfig - Eleventy configuration object
@@ -176,14 +138,7 @@ const applyCodeBlockLabels = (content, sourceName) => {
 const configurePlugins = (eleventyConfig) => {
   eleventyConfig.addPlugin(pluginGitCommitDate);
   eleventyConfig.addPlugin(pluginRss);
-  eleventyConfig.addPlugin(syntaxHighlight, {
-    // Code blocks wrap, but a long unbroken string can still make one
-    // scroll horizontally, so they must be keyboard focusable, and a
-    // focusable region needs an accessible name.
-    // The name comes from a code-label comment in the content file,
-    // applied by the codeBlockLabels transform and filter
-    preAttributes: { tabindex: 0, role: "region" },
-  });
+  eleventyConfig.addPlugin(syntaxHighlight);
 };
 
 // Main Configuration Function
@@ -300,23 +255,6 @@ export default function (eleventyConfig) {
 
   // Configure Plugins
   configurePlugins(eleventyConfig);
-
-  // Apply code-label comments to code blocks in rendered pages. The
-  // filter covers the atom feed, which embeds post content before
-  // transforms run
-  eleventyConfig.addTransform(
-    "codeBlockLabels",
-    function (content, outputPath) {
-      if (!outputPath || !outputPath.endsWith(".html")) {
-        return content;
-      }
-      return applyCodeBlockLabels(content, this.inputPath);
-    },
-  );
-
-  eleventyConfig.addFilter("codeBlockLabels", (content) =>
-    applyCodeBlockLabels(content, "atom feed entry"),
-  );
 
   // Browser Sync Configuration
   eleventyConfig.setBrowserSyncConfig({
