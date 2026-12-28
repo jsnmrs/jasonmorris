@@ -15,7 +15,7 @@ meta: "A tool to paste messy Word document text, then convert to clean HTML and 
 
 First, it uses the built-in paste tools of [CKEditor 4](https://ckeditor.com/ckeditor-4/). Second, it passes through vanilla JS to clean up spacing and replaces some strings. Finally, it spits out clean HTML. Check a box and [Turndown.js](https://github.com/mixmark-io/turndown) converts to Markdown.
 
-{% picture "wordup", "png", "240", "141", "1600", "Wordup screenshot.", "" %}
+{% picture "wordup", "png", "240", "141", "1600", "Wordup interface: a Paste from Word Document editor on the left, a Convert button in the middle, and a Clean HTML box on the right with options for links and Markdown.", "" %}
 
 But converting Word documents to HTML is a solved problem, right?
 
