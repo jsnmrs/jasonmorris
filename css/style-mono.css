@@ -36,10 +36,10 @@ pre[class*="language-"] {
   background: none;
   font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
   text-align: start;
-  white-space: normal;
+  white-space: pre-wrap;
   word-spacing: normal;
   word-break: normal;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   line-height: 1.5;
   tab-size: 4;
   hyphens: none;
