@@ -34,4 +34,4 @@ Instructions for replacing fork seal clips on a 1982 Suzuki GS850L motorcycle:
 
 Job well done.
 
-{% picture "spoke-clip", "jpg", "240", "193", "1600", "Fork clip mod.", "" %}
+{% picture "spoke-clip", "jpg", "240", "193", "1600", "Two octagonal wire clips side by side on creased paper: the black factory clip on the left and a shiny copy made from a bicycle spoke on the right.", "" %}

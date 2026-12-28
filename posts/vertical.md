@@ -16,4 +16,4 @@ Devon Swahlan threw a proper tabletop out of this quarterpipe while I experiment
 
 A fun experiment that makes for tired scroll fingers. Rest in peace, Devon.
 
-{% picture "vertical", "jpg", "344", "2048", "800", "Vertical panorama", "" %}
+{% picture "vertical", "jpg", "344", "2048", "800", "Tall, narrow view of an indoor skatepark, from concrete floor to ceiling beams, with Devon Swahlan in the air above a quarterpipe, the bike in an extended tabletop position.", "" %}
